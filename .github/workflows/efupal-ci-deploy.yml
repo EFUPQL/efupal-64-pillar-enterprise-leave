@@ -1,0 +1,32 @@
+﻿name: EFUPAL Autonomous Sync & Deploy
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'workflows/**'
+      - '.github/workflows/efupal-ci-deploy.yml'
+
+jobs:
+  deploy-swarm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Idempotent Upsert & Activate n8n Workflows
+        env:
+          N8N_URL: ${{ secrets.N8N_URL }}
+          N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
+        run: |
+          EXISTING=$(curl -sSf "$N8N_URL/api/v1/workflows?limit=250" -H "X-N8N-API-KEY: $N8N_API_KEY")
+          for wf in workflows/*.json; do
+            jq -e '.name and (.nodes | length > 0)' "$wf" > /dev/null
+            NAME=$(jq -r '.name' "$wf")
+            ID=$(echo "$EXISTING" | jq -r --arg n "$NAME" '.data[] | select(.name == $n) | .id' | head -n 1)
+            BODY=$(jq '{name, nodes, connections, settings: (.settings // {"executionOrder":"v1"})}' "$wf")
+            if [ -n "$ID" ]; then
+              curl -sSf -X PUT "$N8N_URL/api/v1/workflows/$ID" -H "X-N8N-API-KEY: $N8N_API_KEY" -H "Content-Type: application/json" -d "$BODY" > /dev/null
+            else
+              ID=$(curl -sSf -X POST "$N8N_URL/api/v1/workflows" -H "X-N8N-API-KEY: $N8N_API_KEY" -H "Content-Type: application/json" -d "$BODY" | jq -r '.id')
+            fi
+            curl -sSf -X POST "$N8N_URL/api/v1/workflows/$ID/activate" -H "X-N8N-API-KEY: $N8N_API_KEY" > /dev/null
+          done

@@ -1,0 +1,12 @@
+﻿{
+  "name": "03 EFUPAL Semantic Cache & Model Router",
+  "nodes": [
+    { "parameters": { "httpMethod": "POST", "path": "efupal-smart-route", "responseMode": "responseNode" }, "name": "Route Trigger", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [180, 300] },
+    { "parameters": { "jsCode": "const task = String($json.body.task || ''); const complex = task.length > 600 || /architect|security|audit|compliance|dora|nis2|cbam|ml-dsa/i.test(task); return [{ json: { model: complex ? 'gpt-4o' : 'gpt-4o-mini', task, pillar_id: Number($json.body.pillar_id || 34) } }];" }, "name": "Arbitrage Router", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [420, 300] },
+    { "parameters": { "respondWith": "json", "responseBody": "={{ JSON.stringify($json) }}" }, "name": "Respond Route", "type": "n8n-nodes-base.respondToWebhook", "typeVersion": 1.1, "position": [660, 300] }
+  ],
+  "connections": {
+    "Route Trigger": { "main": [[{ "node": "Arbitrage Router", "type": "main", "index": 0 }]] },
+    "Arbitrage Router": { "main": [[{ "node": "Respond Route", "type": "main", "index": 0 }]] }
+  }
+}

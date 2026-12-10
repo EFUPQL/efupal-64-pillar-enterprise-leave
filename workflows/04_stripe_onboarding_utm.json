@@ -1,0 +1,10 @@
+﻿{
+  "name": "04 EFUPAL Stripe Auto-Onboarding & Billing",
+  "nodes": [
+    { "parameters": { "httpMethod": "POST", "path": "efupal-stripe-events" }, "name": "Stripe Webhook", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [180, 300] },
+    { "parameters": { "operation": "executeQuery", "query": "INSERT INTO venture_factory.efupal_tenants (company_name, full_hostname, utm_source, utm_campaign, utm_country) VALUES ($1, $2, $3, $4, $5) RETURNING tenant_id, source_domain, subdomain_node, data_residency_region, billing_currency;", "options": { "queryReplacement": "={{ [String($json.body.data.object.customer_details?.email || 'enterprise_client'), String($json.body.data.object.metadata?.source_domain || 'efupal.ai'), String($json.body.data.object.metadata?.utm_source || 'direct'), String($json.body.data.object.metadata?.utm_campaign || 'none'), String($json.body.data.object.customer_details?.address?.country || 'US')] }}" } }, "name": "Create Tenant with UTM & Geo", "type": "n8n-nodes-base.postgres", "typeVersion": 2.4, "position": [440, 300] }
+  ],
+  "connections": {
+    "Stripe Webhook": { "main": [[{ "node": "Create Tenant with UTM & Geo", "type": "main", "index": 0 }]] }
+  }
+}

@@ -1,0 +1,16 @@
+﻿{
+  "name": "06 EFUPAL Master Treasury & Campaign Guardrail",
+  "nodes": [
+    { "parameters": { "rule": { "interval": [{ "field": "hours", "hoursInterval": 1 }] } }, "name": "Hourly Pulse", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [160, 300] },
+    { "parameters": { "operation": "executeQuery", "query": "SELECT (SELECT COALESCE(SUM(amount_total)/100.0,0) FROM venture_factory.self_serve_orders WHERE created_at >= NOW() - INTERVAL '24 hours') + (SELECT COALESCE(SUM(billable_amount_usd),0) FROM venture_factory.efupal_billing_ledger WHERE created_at >= NOW() - INTERVAL '24 hours') AS rev_24h;" }, "name": "Query Unit Economics", "type": "n8n-nodes-base.postgres", "typeVersion": 2.4, "position": [380, 200] },
+    { "parameters": { "url": "https://mercury.com", "sendHeaders": true, "headerParameters": { "parameters": [{ "name": "Authorization", "value": "=Bearer {{ $env.MERCURY_API_TOKEN }}" }] }, "options": { "timeout": 15000 } }, "continueOnFail": true, "name": "Fetch Mercury Cash", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [380, 400] },
+    { "parameters": { "mode": "combine", "combinationMode": "mergeByPosition", "options": {} }, "name": "Sync DB & Mercury", "type": "n8n-nodes-base.merge", "typeVersion": 3, "position": [600, 300] },
+    { "parameters": { "jsCode": "const db = $('Query Unit Economics').item.json || {}; const m = $('Fetch Mercury Cash').item.json || {}; const cash = Array.isArray(m.accounts) ? m.accounts.reduce((s,a)=>s+Number(a.currentBalance||0),0) : 0; const rev = Number(db.rev_24h||0); const roas = rev/50.0; return [{ json: { rev_24h: rev, roas: Number(roas.toFixed(2)), mercury_cash: Number(cash.toFixed(2)), directive: roas >= 2.0 ? 'SCALE_PLUS_25_PCT' : 'HOLD_AND_OPTIMIZE' } }];" }, "name": "Compute ROAS & Directive", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [820, 300] }
+  ],
+  "connections": {
+    "Hourly Pulse": { "main": [[{ "node": "Query Unit Economics", "type": "main", "index": 0 }, { "node": "Fetch Mercury Cash", "type": "main", "index": 0 }]] },
+    "Query Unit Economics": { "main": [[{ "node": "Sync DB & Mercury", "type": "main", "index": 0 }]] },
+    "Fetch Mercury Cash": { "main": [[{ "node": "Sync DB & Mercury", "type": "main", "index": 1 }]] },
+    "Sync DB & Mercury": { "main": [[{ "node": "Compute ROAS & Directive", "type": "main", "index": 0 }]] }
+  }
+}

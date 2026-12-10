@@ -1,0 +1,12 @@
+﻿{
+  "name": "02 EFUPAL Autonomous Agent Factory",
+  "nodes": [
+    { "parameters": { "httpMethod": "POST", "path": "spawn-agent" }, "name": "Spawn Trigger", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [180, 300] },
+    { "parameters": { "promptType": "define", "text": "=Create agent JSON (pillar_id, domain_name, pillar_name, system_prompt, workflow_json) for: {{ $json.body.goal }}", "options": { "systemMessage": "Output strict JSON only with no markdown backticks." } }, "name": "Architect Agent", "type": "@n8n/n8n-nodes-langchain.agent", "typeVersion": 1.7, "position": [420, 300] },
+    { "parameters": { "model": "gpt-4o", "options": { "temperature": 0.1 } }, "name": "Architect LLM", "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi", "typeVersion": 1, "position": [360, 500] }
+  ],
+  "connections": {
+    "Spawn Trigger": { "main": [[{ "node": "Architect Agent", "type": "main", "index": 0 }]] },
+    "Architect LLM": { "ai_languageModel": [[{ "node": "Architect Agent", "type": "ai_languageModel", "index": 0 }]] }
+  }
+}

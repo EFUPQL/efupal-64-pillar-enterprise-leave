@@ -1,0 +1,14 @@
+﻿{
+  "name": "01 EFUPAL 64-Pillar Meta-Orchestrator",
+  "nodes": [
+    { "parameters": { "httpMethod": "POST", "path": "efupal-dispatch" }, "name": "Webhook", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [180, 300] },
+    { "parameters": { "operation": "executeQuery", "query": "SELECT * FROM venture_factory.efupal_pillars WHERE pillar_id = $1::int AND is_active = true;", "options": { "queryReplacement": "={{ [Number($json.body.pillar_id)] }}" } }, "name": "Load Pillar DNA", "type": "n8n-nodes-base.postgres", "typeVersion": 2.4, "position": [420, 300] },
+    { "parameters": { "promptType": "define", "text": "={{ $('Webhook').item.json.body.task }}", "options": { "systemMessage": "={{ $json.system_prompt }}" } }, "name": "Worker Agent", "type": "@n8n/n8n-nodes-langchain.agent", "typeVersion": 1.7, "position": [660, 300] },
+    { "parameters": { "model": "gpt-4o", "options": { "temperature": 0.1 } }, "name": "Worker LLM", "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi", "typeVersion": 1, "position": [600, 500] }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Load Pillar DNA", "type": "main", "index": 0 }]] },
+    "Load Pillar DNA": { "main": [[{ "node": "Worker Agent", "type": "main", "index": 0 }]] },
+    "Worker LLM": { "ai_languageModel": [[{ "node": "Worker Agent", "type": "ai_languageModel", "index": 0 }]] }
+  }
+}
