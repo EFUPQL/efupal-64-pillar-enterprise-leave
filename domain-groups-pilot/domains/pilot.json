@@ -1,0 +1,25 @@
+{
+  "domainsPilot": "efupal.com",
+  "stacksOnly": ["supabase", "n8n", "github", "lovable"],
+  "githubMainTs": [
+    "efupal.ai",
+    "efupal.org",
+    "efupal.io",
+    "efupal.co",
+    "efupal.net",
+    "efupal.com"
+  ],
+  "sql": {
+    "groupB": ["efupal.com", "efupal.net", "efupal.io"],
+    "groupA": ["efupal.ai", "efupal.org", "efupal.co"]
+  },
+  "json": {
+    "groupB": ["efupal.com", "efupal.net", "efupal.io"],
+    "groupA": ["efupal.ai", "efupal.org", "efupal.co"]
+  },
+  "delivery": {
+    "compressAs": "domains Pilot:efupal.com",
+    "artifact": "delivery/efupal-domains-complete.tgz",
+    "buildMinutesTarget": 10
+  }
+}

@@ -5,7 +5,7 @@
     { "parameters": { "jsCode": "return ['efupal.com','efupal.io','efupal.net','efupal.org','efupal.ai','efupal.co'].map(host => ({ json: { host } }));" }, "name": "6 Sovereign Hosts", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [400, 300] },
     { "parameters": { "url": "=https://{{ $json.host }}/sitemap.xml", "options": { "timeout": 15000 } }, "continueOnFail": true, "name": "Fetch Sitemap", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [620, 300] },
     { "parameters": { "jsCode": "const xml = String($json.data || ''); const host = $('6 Sovereign Hosts').item.json.host; const urlList = [...xml.matchAll(/<loc>(.*?)<\\/loc>/g)].map(m => m[1]).slice(0,10000); return urlList.length ? [{ json: { host, key: $env.INDEXNOW_KEY, keyLocation: `https://${host}/${$env.INDEXNOW_KEY}.txt`, urlList } }] : [];" }, "name": "Batch URLs", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [840, 300] },
-    { "parameters": { "method": "POST", "url": "https://indexnow.org", "sendBody": true, "specifyBody": "json", "jsonBody": "={{ JSON.stringify($json) }}" }, "name": "Ping IndexNow", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [1080, 300] }
+    { "parameters": { "method": "POST", "url": "https://api.indexnow.org/indexnow", "sendBody": true, "specifyBody": "json", "jsonBody": "={{ JSON.stringify($json) }}" }, "name": "Ping IndexNow", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [1080, 300] }
   ],
   "connections": {
     "12h Discovery Cron": { "main": [[{ "node": "6 Sovereign Hosts", "type": "main", "index": 0 }]] },

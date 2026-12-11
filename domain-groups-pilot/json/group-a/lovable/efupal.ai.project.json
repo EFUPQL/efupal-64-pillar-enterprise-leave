@@ -1,0 +1,25 @@
+{
+  "name": "efupal-ai",
+  "domain": "efupal.ai",
+  "group": "A",
+  "title": "EFUPAL — QSOL-VS & World Assembly",
+  "framework": "vite-react-ts",
+  "stacks": ["supabase", "n8n", "github", "lovable"],
+  "entry": "src/pages/Index.tsx",
+  "env": {
+    "VITE_DOMAIN": "efupal.ai",
+    "VITE_GROUP": "A",
+    "VITE_N8N_WEBHOOK": "/webhook/efupal-ai/join",
+    "VITE_SUPABASE_SCHEMA": "group_a",
+    "VITE_SUPABASE_TABLE": "waitlist_efupal_ai"
+  },
+  "routes": [
+    { "path": "/", "page": "Index" },
+    { "path": "/assembly", "page": "Assembly" },
+    { "path": "/charter", "page": "Charter" }
+  ],
+  "github": {
+    "branch": "main",
+    "cname": "efupal.ai"
+  }
+}

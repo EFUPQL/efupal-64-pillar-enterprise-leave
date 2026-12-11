@@ -1,0 +1,24 @@
+{
+  "name": "efupal-co",
+  "domain": "efupal.co",
+  "group": "A",
+  "title": "EFUPAL — Commercial Short Link",
+  "framework": "vite-react-ts",
+  "stacks": ["supabase", "n8n", "github", "lovable"],
+  "entry": "src/pages/Index.tsx",
+  "env": {
+    "VITE_DOMAIN": "efupal.co",
+    "VITE_GROUP": "A",
+    "VITE_N8N_WEBHOOK": "/webhook/efupal-co/join",
+    "VITE_SUPABASE_SCHEMA": "group_a",
+    "VITE_SUPABASE_TABLE": "waitlist_efupal_co",
+    "VITE_REDIRECT_TO": "efupal.ai"
+  },
+  "routes": [
+    { "path": "/", "page": "Index" }
+  ],
+  "github": {
+    "branch": "main",
+    "cname": "efupal.co"
+  }
+}

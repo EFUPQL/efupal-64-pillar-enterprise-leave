@@ -1,0 +1,24 @@
+{
+  "name": "efupal-net",
+  "domain": "efupal.net",
+  "group": "B",
+  "title": "EFUPAL — Network Mirror",
+  "framework": "vite-react-ts",
+  "stacks": ["supabase", "n8n", "github", "lovable"],
+  "entry": "src/pages/Index.tsx",
+  "env": {
+    "VITE_DOMAIN": "efupal.net",
+    "VITE_GROUP": "B",
+    "VITE_N8N_WEBHOOK": "/webhook/efupal-net/join",
+    "VITE_SUPABASE_SCHEMA": "group_b",
+    "VITE_SUPABASE_TABLE": "waitlist_efupal_net",
+    "VITE_REDIRECT_TO": "efupal.com"
+  },
+  "routes": [
+    { "path": "/", "page": "Index" }
+  ],
+  "github": {
+    "branch": "main",
+    "cname": "efupal.net"
+  }
+}

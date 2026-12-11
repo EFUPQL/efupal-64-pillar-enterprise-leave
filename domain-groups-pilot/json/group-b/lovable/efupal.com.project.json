@@ -1,0 +1,44 @@
+{
+  "name": "efupal-com",
+  "domain": "efupal.com",
+  "group": "B",
+  "pilot": true,
+  "title": "EFUPAL — AI Governance Evidence",
+  "framework": "vite-react-ts",
+  "offer": {
+    "targetCustomer": "Regulated mid-market teams deploying AI",
+    "coreOutcome": "Maintain an owned AI-system inventory and assemble reviewable risk, control, and evidence records.",
+    "pilot": "A paid, time-boxed pilot with a defined scope, success criteria, and customer feedback review.",
+    "subscription": "Offer a recurring subscription after validating usage, renewal intent, delivery cost, and willingness to pay.",
+    "guardrails": [
+      "Do not claim certification or guaranteed compliance.",
+      "Keep deployment and data handling within the customer's approved policies.",
+      "Set pricing from pilot evidence and support costs, not unsupported volume assumptions."
+    ]
+  },
+  "stacks": ["supabase", "n8n", "github", "lovable"],
+  "entry": "src/pages/Index.tsx",
+  "env": {
+    "VITE_DOMAIN": "efupal.com",
+    "VITE_GROUP": "B",
+    "VITE_PILOT": "true",
+    "VITE_N8N_WEBHOOK": "/webhook/efupal-com/join",
+    "VITE_N8N_PILOT_WEBHOOK": "/webhook/efupal-com/pilot",
+    "VITE_SUPABASE_SCHEMA": "group_b",
+    "VITE_SUPABASE_TABLE": "waitlist_efupal_com"
+  },
+  "routes": [
+    { "path": "/", "page": "Index" },
+    { "path": "/os", "page": "GovernanceWorkspace" },
+    { "path": "/pilot", "page": "PilotRequest" }
+  ],
+  "onboarding": {
+    "mode": "paid_pilot_request",
+    "collects": ["contact_email", "company_name", "job_title", "ai_use_case", "desired_outcome", "privacy_consent"],
+    "billing": "No payment is collected in the request form. Quote only after discovery and agreed scope."
+  },
+  "github": {
+    "branch": "main",
+    "cname": "efupal.com"
+  }
+}

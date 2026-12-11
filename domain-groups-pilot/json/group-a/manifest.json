@@ -1,0 +1,36 @@
+{
+  "group": "A",
+  "label": "EFUPAL SQL/JSON Group A",
+  "domains": ["efupal.ai", "efupal.org", "efupal.co"],
+  "stacks": ["supabase", "n8n", "github", "lovable"],
+  "supabase": {
+    "projectRefEnv": "SUPABASE_PROJECT_REF_GROUP_A",
+    "schema": "group_a",
+    "migrations": [
+      "sql/group-a/001_schema.sql",
+      "sql/group-a/002_seed.sql"
+    ]
+  },
+  "n8n": {
+    "workflows": [
+      "json/group-a/n8n/efupal.ai.workflow.json",
+      "json/group-a/n8n/efupal.org.workflow.json",
+      "json/group-a/n8n/efupal.co.workflow.json"
+    ]
+  },
+  "github": {
+    "branch": "main",
+    "cnames": {
+      "efupal.ai": "efupal.ai",
+      "efupal.org": "efupal.org",
+      "efupal.co": "efupal.co"
+    }
+  },
+  "lovable": {
+    "projects": [
+      "json/group-a/lovable/efupal.ai.project.json",
+      "json/group-a/lovable/efupal.org.project.json",
+      "json/group-a/lovable/efupal.co.project.json"
+    ]
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "name": "efupal-com-pilot-intake",
+  "active": false,
+  "nodes": [
+    {
+      "id": "pilot-webhook",
+      "name": "Paid Pilot Request Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "path": "efupal-com/pilot",
+        "httpMethod": "POST",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "pilot-validate",
+      "name": "Validate Pilot Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        470,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const b = $json.body || {}; const email = String(b.contact_email || '').trim().toLowerCase(); const company = String(b.company_name || '').trim(); const title = String(b.job_title || '').trim(); const useCase = String(b.ai_use_case || '').trim(); const outcome = String(b.desired_outcome || '').trim(); const consent = b.privacy_consent === true; const honeypot = String(b.company_site || '').trim(); const emailOk = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) && email.length <= 254; const valid = !honeypot && emailOk && company.length >= 2 && company.length <= 160 && title.length >= 2 && title.length <= 160 && useCase.length >= 10 && useCase.length <= 4000 && outcome.length >= 10 && outcome.length <= 2000 && consent; return [{ json: { valid, contact_email: email, company_name: company, job_title: title, ai_use_case: useCase, desired_outcome: outcome, privacy_consent: consent } }];"
+      }
+    },
+    {
+      "id": "pilot-if-valid",
+      "name": "Request Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        700,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.valid}}",
+              "value2": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pilot-supabase",
+      "name": "Save Group B Pilot Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        950,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.SUPABASE_URL_GROUP_B}}/rest/v1/paid_pilot_requests",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{$env.SUPABASE_ANON_KEY_GROUP_B}}"
+            },
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.SUPABASE_ANON_KEY_GROUP_B}}"
+            },
+            {
+              "name": "Content-Profile",
+              "value": "group_b"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contact_email: $json.contact_email, company_name: $json.company_name, job_title: $json.job_title, ai_use_case: $json.ai_use_case, desired_outcome: $json.desired_outcome, privacy_consent: $json.privacy_consent }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "pilot-response-ok",
+      "name": "Confirm Pilot Request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        200
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, message: 'Request received. The team will review the scope and follow up.' } }}",
+        "options": {
+          "responseCode": 201
+        }
+      }
+    },
+    {
+      "id": "pilot-response-invalid",
+      "name": "Reject Invalid Request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        950,
+        430
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, error: 'invalid_request' } }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Paid Pilot Request Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate Pilot Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Pilot Request": {
+      "main": [
+        [
+          {
+            "node": "Request Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Valid?": {
+      "main": [
+        [
+          {
+            "node": "Save Group B Pilot Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Invalid Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Group B Pilot Request": {
+      "main": [
+        [
+          {
+            "node": "Confirm Pilot Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "domain": "efupal.com",
+    "group": "B",
+    "purpose": "paid_pilot_intake",
+    "stacks": [
+      "supabase",
+      "n8n",
+      "github",
+      "lovable"
+    ]
+  }
+}

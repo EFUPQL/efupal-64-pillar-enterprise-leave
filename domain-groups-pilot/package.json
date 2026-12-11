@@ -1,0 +1,23 @@
+{
+  "name": "efupal-domains",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EFUPAL complete multi-domain delivery — Supabase, n8n, GitHub, Lovable.dev",
+  "type": "module",
+  "scripts": {
+    "build": "tsx scripts/build-all.ts",
+    "build:domains": "tsx scripts/build-all.ts --domains-only",
+    "typecheck": "tsc --noEmit",
+    "validate": "tsx scripts/validate.ts",
+    "test:pilot": "node --test public/pilot-form.test.mjs",
+    "pack": "tsx scripts/build-all.ts --pack"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "efupal-org",
+  "domain": "efupal.org",
+  "group": "A",
+  "title": "EFUPAL — Open Assembly Charter",
+  "framework": "vite-react-ts",
+  "stacks": ["supabase", "n8n", "github", "lovable"],
+  "entry": "src/pages/Index.tsx",
+  "env": {
+    "VITE_DOMAIN": "efupal.org",
+    "VITE_GROUP": "A",
+    "VITE_N8N_WEBHOOK": "/webhook/efupal-org/join",
+    "VITE_SUPABASE_SCHEMA": "group_a",
+    "VITE_SUPABASE_TABLE": "waitlist_efupal_org"
+  },
+  "routes": [
+    { "path": "/", "page": "Index" },
+    { "path": "/charter", "page": "Charter" }
+  ],
+  "github": {
+    "branch": "main",
+    "cname": "efupal.org"
+  }
+}

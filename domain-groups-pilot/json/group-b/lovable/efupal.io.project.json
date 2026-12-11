@@ -1,0 +1,24 @@
+{
+  "name": "efupal-io",
+  "domain": "efupal.io",
+  "group": "B",
+  "title": "EFUPAL — API & Devtools",
+  "framework": "vite-react-ts",
+  "stacks": ["supabase", "n8n", "github", "lovable"],
+  "entry": "src/pages/Index.tsx",
+  "env": {
+    "VITE_DOMAIN": "efupal.io",
+    "VITE_GROUP": "B",
+    "VITE_N8N_WEBHOOK": "/webhook/efupal-io/join",
+    "VITE_SUPABASE_SCHEMA": "group_b",
+    "VITE_SUPABASE_TABLE": "waitlist_efupal_io"
+  },
+  "routes": [
+    { "path": "/", "page": "Index" },
+    { "path": "/docs", "page": "ApiDocs" }
+  ],
+  "github": {
+    "branch": "main",
+    "cname": "efupal.io"
+  }
+}

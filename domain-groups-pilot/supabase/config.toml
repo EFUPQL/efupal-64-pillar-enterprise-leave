@@ -1,0 +1,31 @@
+# EFUPAL Supabase — Group A + Group B schemas
+# Apply SQL from sql/group-a and sql/group-b in the matching project.
+
+[project]
+id = "efupal-domains"
+
+[api]
+enabled = true
+schemas = ["public", "group_a", "group_b"]
+extra_search_path = ["public", "group_a", "group_b", "extensions"]
+max_rows = 1000
+
+[db]
+major_version = 15
+
+[db.migrations]
+schema_paths = [
+  "./migrations"
+]
+
+[auth]
+enabled = true
+site_url = "https://efupal.com"
+additional_redirect_urls = [
+  "https://efupal.com",
+  "https://efupal.ai",
+  "https://efupal.org",
+  "https://efupal.co",
+  "https://efupal.net",
+  "https://efupal.io"
+]
