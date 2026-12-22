@@ -1,0 +1,18 @@
+Paste this exact YAML into .github/workflows/verify.yml across your 6 private GitHub repositories (efupal-com-sovereign-os, efupal-io-compliance-grid, efupal-net-agent-authority, efupal-org-clearing-rail, efupal-ai-compute-proof, efupal-co-tenant-mesh):
+yaml
+name: EFUPAL Production Build & Security Gate
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --legacy-peer-deps
+      - run: npm run build
+      - name: Block Insecure HTTP Asset URLs and Exposed Secrets
+        run: |
+          if grep -rnE "http://(efupal\.|.*lovable\.app)" src/ index.html 2>/dev/null; then echo "Insecure HTTP URL found"; exit 1; fi
+          if grep -rnE "sk_live_|sb_secret_|service_role" src/ 2>/dev/null; then echo "Exposed secret key found"; exit 1; fi
