@@ -1,0 +1,25 @@
+name: EFUPAL Production Build & Security Gate
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: npm install --legacy-peer-deps
+      - run: npm run build
+      - name: Block Insecure HTTP Asset Attributes and Real Exposed Secrets
+        run: |
+          if grep -rnE "(src|href)=[\"']http://(efupal\.|[^\"']*lovable\.app)" src/ index.html 2>/dev/null; then
+            echo "Insecure HTTP asset URL found"
+            exit 1
+          fi
+          if grep -rnE "(sk_live_|rk_live_|whsec_|sb_secret_)[A-Za-z0-9_-]{24,}" src/ --exclude-dir=test --exclude="*.test.*" --exclude="*.spec.*" 2>/dev/null; then
+            echo "Real exposed secret key found"
+            exit 1
+          fi
