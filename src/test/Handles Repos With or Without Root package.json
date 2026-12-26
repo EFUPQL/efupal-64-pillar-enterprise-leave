@@ -1,0 +1,35 @@
+name: EFUPAL Production Build & Security Gate
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install & Build (if package.json exists)
+        run: |
+          if [ -f package.json ]; then
+            npm install --legacy-peer-deps && npm run build
+          else
+            PKG_DIR=$(find . -maxdepth 3 -name "package.json" -not -path "*/node_modules/*" | head -n 1 | xargs -r dirname)
+            if [ -n "$PKG_DIR" ]; then
+              cd "$PKG_DIR" && npm install --legacy-peer-deps && npm run build
+            else
+              echo "No package.json found; skipping Node/Bun build step."
+            fi
+          fi
+      - name: Block Insecure HTTP Asset Attributes and Real Exposed Secrets
+        run: |
+          if grep -rnE "(src|href)=[\"']http://(efupal\.|[^\"']*lovable\.app)" . --exclude-dir=.git --exclude-dir=node_modules 2>/dev/null; then
+            echo "Insecure HTTP asset URL found"
+            exit 1
+          fi
+          if grep -rnE "(sk_live_|rk_live_|whsec_|sb_secret_)[A-Za-z0-9_-]{24,}" . --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=test --exclude="*.test.*" --exclude="*.spec.*" 2>/dev/null; then
+            echo "Real exposed secret key found"
+            exit 1
+          fi
